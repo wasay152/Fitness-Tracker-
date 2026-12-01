@@ -1,0 +1,123 @@
+### FitTrack API tests — use VS Code extension "REST Client" (humao.rest-client), click "Send Request"
+@base = http://localhost:5000/api
+
+### 1. Health check
+GET {{base}}/health
+
+### 2. Public data (no login)
+GET {{base}}/public/programs
+###
+GET {{base}}/public/trainers
+###
+GET {{base}}/public/plans
+
+### 3. Register a new user
+POST {{base}}/auth/register
+Content-Type: application/json
+
+{"name":"Test User","email":"test@example.com","password":"123456"}
+
+### 4. Login with demo account (token is saved automatically)
+# @name login
+POST {{base}}/auth/login
+Content-Type: application/json
+
+{"email":"demo@fittrack.com","password":"demo123"}
+
+###
+@token = {{login.response.body.token}}
+
+### 5. My profile
+GET {{base}}/me
+Authorization: Bearer {{token}}
+
+### 6. Update profile
+PUT {{base}}/me
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"weight":77,"height":175,"goal":"Build muscle"}
+
+### 7. Workouts — list / search / filter
+GET {{base}}/workouts
+Authorization: Bearer {{token}}
+###
+GET {{base}}/workouts?q=bench&category=Strength
+Authorization: Bearer {{token}}
+
+### 8. Workouts — create
+# @name newWorkout
+POST {{base}}/workouts
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"name":"Incline Press","category":"Strength","tags":"chest,push","sets":4,"reps":10,"weight":40,"duration":40,"calories":280,"date":"2026-11-25T12:00:00"}
+
+###
+@workoutId = {{newWorkout.response.body._id}}
+
+### 9. Workouts — update / delete
+PUT {{base}}/workouts/{{workoutId}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"weight":45}
+###
+DELETE {{base}}/workouts/{{workoutId}}
+Authorization: Bearer {{token}}
+
+### 10. Meals
+GET {{base}}/meals?from=2026-11-25&to=2026-11-25
+Authorization: Bearer {{token}}
+###
+POST {{base}}/meals
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"name":"Boiled eggs","mealType":"Breakfast","quantity":"3 eggs","calories":210,"protein":18,"carbs":2,"fat":15}
+
+### 11. Progress
+GET {{base}}/progress
+Authorization: Bearer {{token}}
+###
+POST {{base}}/progress
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"weight":77.2,"waist":85.5,"lift":67.5}
+
+### 12. Reminders
+GET {{base}}/reminders
+Authorization: Bearer {{token}}
+
+### 13. Water
+GET {{base}}/water
+Authorization: Bearer {{token}}
+###
+PUT {{base}}/water
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"glasses":6}
+
+### 14. Dashboard, notifications, CSV export
+GET {{base}}/dashboard
+Authorization: Bearer {{token}}
+###
+GET {{base}}/notifications
+Authorization: Bearer {{token}}
+###
+GET {{base}}/export/workouts
+Authorization: Bearer {{token}}
+
+### 15. Contact form + feedback
+POST {{base}}/contact
+Content-Type: application/json
+
+{"name":"Ali","email":"ali@example.com","subject":"Membership","message":"Hello, I want to join."}
+###
+POST {{base}}/feedback
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"subject":"Bug report","message":"Something is not working."}
